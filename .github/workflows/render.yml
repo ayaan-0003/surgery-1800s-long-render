@@ -34,10 +34,12 @@ jobs:
           npx playwright install chromium
           npx playwright install-deps chromium > /dev/null 2>&1 || true
 
-      - name: Render shard ${{ matrix.shard }} (2 parallel workers)
+      - name: Render shard ${{ matrix.shard }} (4 parallel workers)
         shell: bash
         run: |
           set -euo pipefail
+          nproc
+          free -h
           SHARD=${{ matrix.shard }}
           TOTAL=16980
           SHARDS=20
@@ -45,17 +47,26 @@ jobs:
           START=$(( SHARD * PER ))
           END=$(( START + PER - 1 ))
           if [ "$SHARD" -eq $(( SHARDS - 1 )) ]; then END=$(( TOTAL - 1 )); fi
-          MID=$(( (START + END) / 2 ))
+          LEN=$(( END - START + 1 ))
+          WORKERS=4
           PAD=$(printf "%02d" "$SHARD")
           mkdir -p out
-          echo "=== Shard $PAD: frames $START-$END (W1: $START-$MID | W2: $((MID+1))-$END) ==="
-          node render.mjs pipe "out/p${PAD}_a.mp4" "${START}-${MID}" 0.92 cpu &
-          P1=$!
-          node render.mjs pipe "out/p${PAD}_b.mp4" "$((MID+1))-${END}" 0.92 cpu &
-          P2=$!
-          wait $P1
-          wait $P2
-          printf "file 'out/p%s_a.mp4'\nfile 'out/p%s_b.mp4'\n" "$PAD" "$PAD" > "concat_${PAD}.txt"
+          rm -f "concat_${PAD}.txt"
+          PIDS=()
+          echo "=== Shard $PAD: frames $START-$END ($LEN frames across $WORKERS workers) ==="
+          for w in 0 1 2 3; do
+            WS=$(( START + (w * LEN) / WORKERS ))
+            WE=$(( START + ((w + 1) * LEN) / WORKERS - 1 ))
+            echo "  Worker $w: $WS-$WE ($(( WE - WS + 1 )) frames)"
+            node render.mjs pipe "out/p${PAD}_w${w}.mp4" "${WS}-${WE}" 0.92 cpu &
+            PIDS+=($!)
+            printf "file 'out/p%s_w%s.mp4'\n" "$PAD" "$w" >> "concat_${PAD}.txt"
+          done
+          FAIL=0
+          for pid in "${PIDS[@]}"; do
+            if ! wait "$pid"; then FAIL=1; fi
+          done
+          test "$FAIL" -eq 0
           ffmpeg -v error -y -f concat -safe 0 -i "concat_${PAD}.txt" -c copy "out/part_${PAD}.mp4"
           ls -lh "out/part_${PAD}.mp4"
           ffprobe -v error -show_entries format=duration -of default=nw=1 "out/part_${PAD}.mp4"
