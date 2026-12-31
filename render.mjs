@@ -8,14 +8,8 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { createRequire } from 'module';
 
-// Resolve Playwright cleanly both locally (Windows kaz-studio-free) and in Google Colab!
-const LOCAL_PW = 'file:///C:/Users/Ayaan%20Irfan/.gemini/config/plugins/kaz-studio-free/skills/make-2d-video/kit/node_modules/playwright/index.mjs';
-let chromium;
-try {
-  ({ chromium } = await import('playwright'));
-} catch {
-  ({ chromium } = await import(LOCAL_PW));
-}
+// Resolve Playwright cleanly from local node_modules
+import { chromium } from 'playwright';
 
 const [, , mode, target, spec, qualStr = '0.92', gpuMode = 'auto'] = process.argv;
 if (!mode || !target || !spec) {
