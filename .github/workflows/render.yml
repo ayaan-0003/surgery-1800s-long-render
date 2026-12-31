@@ -1,0 +1,119 @@
+name: Render 1800s Surgery 1080p (20 Parallel Servers)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg & Playwright Chromium
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg fonts-liberation > /dev/null
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+          npx playwright install-deps chromium > /dev/null 2>&1 || true
+
+      - name: Render shard ${{ matrix.shard }} (2 parallel workers)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHARD=${{ matrix.shard }}
+          TOTAL=16980
+          SHARDS=20
+          PER=$(( TOTAL / SHARDS ))
+          START=$(( SHARD * PER ))
+          END=$(( START + PER - 1 ))
+          if [ "$SHARD" -eq $(( SHARDS - 1 )) ]; then END=$(( TOTAL - 1 )); fi
+          MID=$(( (START + END) / 2 ))
+          PAD=$(printf "%02d" "$SHARD")
+          mkdir -p out
+          echo "=== Shard $PAD: frames $START-$END (W1: $START-$MID | W2: $((MID+1))-$END) ==="
+          node render.mjs pipe "out/p${PAD}_a.mp4" "${START}-${MID}" 0.92 cpu &
+          P1=$!
+          node render.mjs pipe "out/p${PAD}_b.mp4" "$((MID+1))-${END}" 0.92 cpu &
+          P2=$!
+          wait $P1
+          wait $P2
+          printf "file 'out/p%s_a.mp4'\nfile 'out/p%s_b.mp4'\n" "$PAD" "$PAD" > "concat_${PAD}.txt"
+          ffmpeg -v error -y -f concat -safe 0 -i "concat_${PAD}.txt" -c copy "out/part_${PAD}.mp4"
+          ls -lh "out/part_${PAD}.mp4"
+          ffprobe -v error -show_entries format=duration -of default=nw=1 "out/part_${PAD}.mp4"
+
+      - name: Upload shard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.shard }}
+          path: out/part_*.mp4
+          retention-days: 7
+          if-no-files-found: error
+
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository (for audio/mix.flac)
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg > /dev/null
+
+      - name: Download all 20 rendered parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Concatenate video & mux studio audio (-15.3 LUFS)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh parts/part_*.mp4
+          COUNT=$(ls -1 parts/part_*.mp4 | wc -l)
+          echo "Found $COUNT / 20 parts"
+          test "$COUNT" -eq 20
+          rm -f concat_all.txt
+          for i in $(seq -w 0 19); do
+            echo "file 'parts/part_${i}.mp4'" >> concat_all.txt
+          done
+          mkdir -p final
+          ffmpeg -v error -y -f concat -safe 0 -i concat_all.txt -i audio/mix.flac \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart final/surgeries-1800s-long-1080p.mp4
+          echo "=== FINAL SPECS ==="
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=nw=1 final/surgeries-1800s-long-1080p.mp4
+          ffmpeg -v error -y -i final/surgeries-1800s-long-1080p.mp4 -vf "fps=1/36,scale=320:180,tile=4x4" -frames:v 1 final/qa_sheet.jpg
+          ls -lh final/
+
+      - name: Upload final 1080p video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: surgeries-1800s-long-1080p
+          path: final/*
+          retention-days: 14
+          if-no-files-found: error
