@@ -1,0 +1,35 @@
+name: Publish Final 1080p Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run ID holding surgeries-1800s-long-1080p"
+        required: true
+        default: "52938347982"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download rendered artifact & publish direct GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh run download "$RUN_ID" -R "${{ github.repository }}" -n surgeries-1800s-long-1080p -D dist
+          ls -lh dist/
+          gh release create v1.0-final dist/surgeries-1800s-long-1080p.mp4 dist/qa_sheet.jpg \
+            -R "${{ github.repository }}" \
+            --title "Wait, Really? — Surgeries in the 1800s (1080p Final)" \
+            --notes "Direct resumable 1080p H.264/AAC MP4 (565.99 s / 9m 26s, 30 fps, -15.3 LUFS) + qa_sheet.jpg" \
+            || gh release upload v1.0-final dist/surgeries-1800s-long-1080p.mp4 dist/qa_sheet.jpg \
+                 -R "${{ github.repository }}" --clobber
+          gh release view v1.0-final -R "${{ github.repository }}" --json url,assets --jq '{url, assets: [.assets[] | {name, size, browserDownloadUrl: .url}]}'
