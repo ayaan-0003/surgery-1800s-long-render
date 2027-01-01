@@ -1,4 +1,4 @@
-name: Render 1800s Surgery 1080p (20 Parallel Servers)
+name: Render 1800s Surgery v2 1080p (20 Parallel Servers)
 
 on:
   push:
@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 jobs:
   render:
@@ -41,7 +42,7 @@ jobs:
           nproc
           free -h
           SHARD=${{ matrix.shard }}
-          TOTAL=16980
+          TOTAL=16333
           SHARDS=20
           PER=$(( TOTAL / SHARDS ))
           START=$(( SHARD * PER ))
@@ -100,7 +101,9 @@ jobs:
           path: parts
           merge-multiple: true
 
-      - name: Concatenate video & mux studio audio (-15.3 LUFS)
+      - name: Concatenate video, mux studio audio & publish v2.0-final Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -113,18 +116,18 @@ jobs:
             echo "file 'parts/part_${i}.mp4'" >> concat_all.txt
           done
           mkdir -p final
-          ffmpeg -v error -y -f concat -safe 0 -i concat_all.txt -i audio/mix.flac \
-            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
-            -shortest -movflags +faststart final/surgeries-1800s-long-1080p.mp4
-          echo "=== FINAL SPECS ==="
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=nw=1 final/surgeries-1800s-long-1080p.mp4
-          ffmpeg -v error -y -i final/surgeries-1800s-long-1080p.mp4 -vf "fps=1/36,scale=320:180,tile=4x4" -frames:v 1 final/qa_sheet.jpg
+          ffmpeg -v error -y -f concat -safe 0 -i concat_all.txt -i audio/mix.flac             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2             -shortest -movflags +faststart final/surgeries-1800s-long-v2-1080p.mp4
+          echo "=== FINAL V2 SPECS ==="
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=nw=1 final/surgeries-1800s-long-v2-1080p.mp4
+          ffmpeg -v error -y -i final/surgeries-1800s-long-v2-1080p.mp4 -vf "fps=1/34,scale=480:270,tile=4x4" -frames:v 1 final/qa_sheet_v2.jpg
           ls -lh final/
+          gh release create v2.0-final final/surgeries-1800s-long-v2-1080p.mp4 final/qa_sheet_v2.jpg             -R "${{ github.repository }}"             --title "Wait, Really? — Surgeries in the 1800s v2 (Puck + Live Karaoke, 1080p)"             --notes "v2 overhaul: Puck playful cartoon voice, viral 9.07-min script, Whisper word-by-word yellow karaoke captions, soft feathered steam/ether, smooth Edinburgh fall, rich PBR rooms, live ECG & autoclave dial!"             || gh release upload v2.0-final final/surgeries-1800s-long-v2-1080p.mp4 final/qa_sheet_v2.jpg                  -R "${{ github.repository }}" --clobber
+          gh release view v2.0-final -R "${{ github.repository }}" --json url,assets --jq '{url, assets: [.assets[] | {name, size, browserDownloadUrl: .url}]}'
 
       - name: Upload final 1080p video artifact
         uses: actions/upload-artifact@v4
         with:
-          name: surgeries-1800s-long-1080p
+          name: surgeries-1800s-long-v2-1080p
           path: final/*
           retention-days: 14
           if-no-files-found: error
