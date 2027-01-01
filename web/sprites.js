@@ -68,8 +68,8 @@ export function makeCharacter(role, heightM = 2.25) {
   return {
     mesh, cv, tex, role, lastKey: '',
     update(opts = {}) {
-      const qt = Math.round((opts.t || 0) * 12) / 12;
-      const qtalk = Math.round((opts.talk || 0) * 5) / 5;
+      const qt = Math.round((opts.t || 0) * 30) / 30;
+      const qtalk = Math.round((opts.talk || 0) * 10) / 10;
       const key = `${qt}|${opts.mood || ''}|${qtalk}|${opts.blink ? 1 : 0}|${opts.wave || 0}|${opts.walk ? 1 : 0}|${opts.scrub ? 1 : 0}|${opts.raiseBlade ? 1 : 0}`;
       if (key === this.lastKey) return;
       this.lastKey = key;

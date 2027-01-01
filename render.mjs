@@ -104,7 +104,11 @@ if (mode === 'stills') {
   const ff = spawn('ffmpeg', [
     '-v', 'error', '-y',
     '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', '30', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'fast', '-crf', '20', '-pix_fmt', 'yuv420p',
+    '-r', '30', '-fps_mode', 'cfr',
+    '-c:v', 'libx264', '-preset', 'fast', '-crf', '20',
+    '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p',
+    '-g', '30', '-keyint_min', '30', '-sc_threshold', '0', '-bf', '0',
+    '-video_track_timescale', '90000',
     '-movflags', '+faststart', target,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
 

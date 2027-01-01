@@ -245,9 +245,10 @@ function buildZone0() {
   }
   const wHand = box(watchGrp, 0.05, 0.44, 0.05, new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.3 }), 0, 0.17, 0.11);
   g.add(watchGrp);
-  billboards.push(watchGrp);
 
-  zoneRefs[0] = { liston, patient, assist, spectators, bYear, bStat, bMyth, watchGrp, wHand };
+  const bTwist = makeBadge('PLOT TWIST!', '#7c2d12', '#ffd84d', '#facc15', 3.0);
+  bTwist.mesh.position.set(2.3, 3.3, 0.9); bTwist.mesh.visible = false; g.add(bTwist.mesh);
+  zoneRefs[0] = { liston, patient, assist, spectators, bYear, bStat, bMyth, bTwist, watchGrp, wHand };
 }
 
 // =========================================================================
@@ -293,12 +294,23 @@ function buildZone1() {
   addLamp(g, -3.2, 4.5, -1.8, '#ffaa66', 3.0);
   addLamp(g, 3.2, 4.5, -1.8, '#ffaa66', 3.0);
 
-  // Dirty frock coat rack prop (featured!)
-  cyl(g, 0.06, 0.08, 2.7, 10, M.darkWood, -3.2, 1.35, 0.9);
-  box(g, 1.05, 1.4, 0.24, new THREE.MeshStandardMaterial({ color: '#1c1816', roughness: 0.94 }), -3.2, 1.9, 0.9);
-  box(g, 0.48, 0.34, 0.26, new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.85 }), -3.02, 1.72, 0.91);
-  // Silk suture thread dangling from buttonhole!
-  box(g, 0.03, 0.45, 0.03, new THREE.MeshBasicMaterial({ color: '#fef9c3' }), -2.85, 1.45, 1.04, false, false);
+  // Dirty frock coat stand cleanly placed off to left (zero pole clipping!)
+  const coatRack = new THREE.Group(); coatRack.position.set(-4.35, 0, 0.8);
+  cyl(coatRack, 0.34, 0.42, 0.14, 14, M.darkWood, 0, 0.07, 0);
+  cyl(coatRack, 0.055, 0.07, 2.55, 10, M.darkWood, 0, 1.32, 0);
+  box(coatRack, 1.15, 0.10, 0.10, M.darkWood, 0, 2.38, 0);
+  box(coatRack, 0.98, 1.32, 0.22, new THREE.MeshStandardMaterial({ color: '#1b1715', roughness: 0.94 }), 0, 1.66, 0.08);
+  box(coatRack, 0.42, 0.28, 0.24, new THREE.MeshStandardMaterial({ color: '#7f1d1d', roughness: 0.88 }), 0.18, 1.52, 0.10);
+  box(coatRack, 0.03, 0.45, 0.03, new THREE.MeshBasicMaterial({ color: '#fef9c3' }), 0.32, 1.24, 0.22, false, false);
+  g.add(coatRack);
+  addContactAO(g, -4.35, 0.8, 1.2, 1.0, 0.52);
+
+  // Murky bucket & reused sea sponge prop!
+  cyl(g, 0.30, 0.24, 0.48, 16, M.darkWood, 2.1, 0.24, 1.15);
+  cyl(g, 0.26, 0.26, 0.06, 16, new THREE.MeshStandardMaterial({ color: '#3b4a41', roughness: 0.18 }), 2.1, 0.46, 1.15);
+  const sponge = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 1), new THREE.MeshStandardMaterial({ color: '#a16207', roughness: 0.96 }));
+  sponge.position.set(2.1, 0.54, 1.15); g.add(sponge);
+  addContactAO(g, 2.1, 1.15, 0.95, 0.95, 0.5);
 
   const dirtyDoc = makeHuman('dirty_doctor');
   dirtyDoc.mesh.position.set(-0.5, 0, 1.35); g.add(dirtyDoc.mesh);
@@ -473,22 +485,22 @@ function buildZone4() {
   const chart = makeChartBoard('VIENNA MATERNITY (1846 → 1848)', 'CLINIC 1 (1846)', 11.4, '#ef4444', 'AFTER WASHING', 11.4, '#22c55e', 6.4, 15, 1);
   chart.mesh.position.set(0, 4.1, -8.2); g.add(chart.mesh);
 
-  // Sparkling chlorinated-lime handwashing basin
-  cyl(g, 0.72, 0.50, 0.36, 20, M.marble, -0.4, 1.0, 1.6);
-  cyl(g, 0.60, 0.60, 0.10, 20, new THREE.MeshPhysicalMaterial({ color: '#66e0ff', roughness: 0.06, clearcoat: 1.0, emissive: '#38bdf8', emissiveIntensity: 0.50 }), -0.4, 1.15, 1.6);
-  box(g, 0.24, 0.85, 0.24, M.darkWood, -0.4, 0.42, 1.6);
-  addContactAO(g, -0.4, 1.6, 1.7, 1.7, 0.52);
+  // Sparkling chlorinated-lime handwashing basin placed cleanly BESIDE Semmelweis (zero leg overlap!)
+  cyl(g, 0.68, 0.48, 0.34, 20, M.marble, 0.45, 1.0, 1.55);
+  cyl(g, 0.56, 0.56, 0.10, 20, new THREE.MeshPhysicalMaterial({ color: '#66e0ff', roughness: 0.06, clearcoat: 1.0, emissive: '#38bdf8', emissiveIntensity: 0.50 }), 0.45, 1.15, 1.55);
+  box(g, 0.24, 0.85, 0.24, M.darkWood, 0.45, 0.42, 1.55);
+  addContactAO(g, 0.45, 1.55, 1.6, 1.6, 0.52);
 
-  const sem = makeHuman('semmelweis'); sem.mesh.position.set(-1.35, 0, 1.65); g.add(sem.mesh); addContactAO(g, -1.35, 1.65, 1.3, 1.0);
+  const sem = makeHuman('semmelweis'); sem.mesh.position.set(-1.30, 0, 1.60); g.add(sem.mesh); addContactAO(g, -1.30, 1.60, 1.3, 1.0);
   const midw = makeHuman('midwife'); midw.mesh.position.set(5.4, 0, -2.5); g.add(midw.mesh); addContactAO(g, 5.4, -2.5, 1.2, 0.9);
-  const mock1 = makeHuman('mock_doctor'); mock1.mesh.position.set(2.1, 0, 1.45); g.add(mock1.mesh); addContactAO(g, 2.1, 1.45, 1.3, 1.0);
+  const mock1 = makeHuman('mock_doctor'); mock1.mesh.position.set(2.5, 0, 1.45); g.add(mock1.mesh); addContactAO(g, 2.5, 1.45, 1.3, 1.0);
   const mock2 = makeHuman('dirty_doctor'); mock2.mesh.position.set(-5.2, 0, -2.6); g.add(mock2.mesh); addContactAO(g, -5.2, -2.6, 1.3, 1.0);
 
   const bubbles = [];
   const bubM = new THREE.MeshBasicMaterial({ color: '#9cf6ff', transparent: true, opacity: 0.72 });
   for (let i = 0; i < 8; i++) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.10 + (i % 3) * 0.04, 8, 6), bubM);
-    b.position.set(-0.4, 1.3, 1.6); b.userData = { i }; g.add(b); bubbles.push(b);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.09 + (i % 3) * 0.035, 8, 6), bubM);
+    b.position.set(0.45, 1.25, 1.55); b.userData = { i }; g.add(b); bubbles.push(b);
   }
   zoneRefs[4] = { sem, midw, mock1, mock2, chart, bubbles };
 }
@@ -594,82 +606,86 @@ function buildZone6() {
 }
 
 // =========================================================================
-// DELIBERATE CINEMATIC CAMERA SHOTS (ZERO random ping-pong jumps!)
+// v3 CINEMATIC SHOTS — 1 smooth continuous glide per beat (ZERO mid-beat snaps!)
+// Dutch-angle horror tilts (roll), low-angle hero, true OTS, bird's-eye, tight CUs!
 // =========================================================================
 const SHOTS = {
-  // Cold Open — explosive crash zoom, tight patient CU, dramatic low angle!
-  cold_crash:       [{ p: [0.2, 6.2, 12.2], l: [0, 1.4, 0.2], fov: 50 }, { p: [-0.8, 2.5, 5.8], l: [-0.5, 1.5, 0.4], fov: 44 }],
-  cold_patient_cu:  [{ p: [0.6, 2.15, 3.9], l: [-0.7, 1.25, 0.3], fov: 42 }, { p: [-1.4, 2.0, 4.2], l: [-0.6, 1.25, 0.3], fov: 44 }],
-  cold_crowd_pan:   [{ p: [-4.5, 2.6, 4.8], l: [0.5, 2.8, -5.5], fov: 50 }, { p: [4.5, 2.8, 5.0], l: [-0.5, 2.8, -5.5], fov: 50 }],
-  cold_liston_low:  [{ p: [-2.8, 1.15, 4.6], l: [-1.35, 1.7, 1.2], fov: 42 }, { p: [-2.1, 1.55, 3.9], l: [-1.5, 1.85, 1.1], fov: 40 }],
-  cold_hook_slam:   [{ p: [-0.4, 1.85, 5.4], l: [-1.1, 1.95, 1.0], fov: 46 }, { p: [0.0, 2.1, 6.2], l: [-0.5, 1.75, 0.8], fov: 47 }],
-  cold_bridge:      [{ p: [0.4, 2.7, 8.8], l: [0, 1.65, 0.1], fov: 46 }],
+  // Cold Open (0–35s) — dramatic skylight crash-zoom, Dutch horror patient CU, towering low-angle Liston!
+  cold_crash:          { p0: [0.5, 6.8, 12.8], p1: [-0.8, 2.7, 6.2], l0: [0, 1.4, 0.2], l1: [-0.6, 1.5, 0.4], fov0: 52, fov1: 44, roll: 0.0 },
+  cold_patient_dutch:  { p0: [1.1, 2.2, 4.1],  p1: [0.2, 1.85, 3.3], l0: [-0.7, 1.2, 0.3], l1: [-0.75, 1.25, 0.3], fov0: 42, fov1: 37, roll: -0.09 },
+  cold_crowd_low:      { p0: [-3.8, 1.4, 4.8], p1: [3.6, 2.1, 5.2],  l0: [0.0, 2.6, -5.5], l1: [-0.2, 2.9, -5.2], fov0: 50, fov1: 48, roll: 0.04 },
+  cold_liston_rise:    { p0: [-3.4, 0.9, 5.2], p1: [-2.1, 1.55, 3.8], l0: [-1.35, 1.7, 1.2], l1: [-1.35, 1.85, 1.2], fov0: 44, fov1: 38, roll: -0.05 },
+  cold_hook_slam:      { p0: [-0.1, 1.8, 5.1], p1: [-0.4, 1.95, 6.2], l0: [-1.1, 1.9, 1.0], l1: [-0.9, 1.85, 1.0], fov0: 45, fov1: 47, roll: 0.06 },
+  cold_bridge:         { p0: [0.8, 3.0, 9.2],  p1: [-0.6, 2.5, 8.0], l0: [0, 1.65, 0.1], l1: [0, 1.6, 0.2], fov0: 48, fov1: 44, roll: 0.0 },
 
-  // Chapter 1
-  ch1_card:         [{ p: [0.0, 3.2, 9.6], l: [0, 1.9, -1.0], fov: 47 }],
-  ch1_liston_hero:  [{ p: [-3.4, 1.75, 4.7], l: [-1.2, 1.65, 1.2], fov: 43 }, { p: [2.6, 2.1, 5.4], l: [-0.8, 1.55, 1.0], fov: 45 }],
-  ch1_stopwatch:    [{ p: [-1.1, 2.25, 5.6], l: [-2.0, 2.05, 0.9], fov: 45 }, { p: [-1.2, 2.1, 6.2], l: [-1.7, 1.9, 0.9], fov: 46 }],
-  ch1_hands_pov:    [{ p: [1.4, 1.95, 3.9], l: [-1.2, 1.45, 0.9], fov: 43 }],
-  ch1_assist_cu:    [{ p: [3.8, 1.9, 4.1], l: [1.4, 1.5, 0.7], fov: 43 }],
-  ch1_legend_wide:  [{ p: [0.2, 2.9, 8.6], l: [0, 2.0, 0.2], fov: 47 }],
-  ch1_legend_1:     [{ p: [0.6, 2.4, 4.6], l: [-0.6, 1.35, 0.3], fov: 44 }],
-  ch1_legend_2:     [{ p: [3.5, 2.0, 4.6], l: [1.5, 1.55, 0.7], fov: 43 }],
-  ch1_legend_3:     [{ p: [-3.8, 2.8, 4.2], l: [1.2, 2.1, -4.8], fov: 48 }],
-  ch1_factcheck:    [{ p: [0.0, 2.6, 7.6], l: [0, 2.0, 0.4], fov: 45 }],
-  ch1_gordon:       [{ p: [-2.6, 2.2, 6.8], l: [0, 2.0, -0.2], fov: 46 }],
-  ch1_outro:        [{ p: [0.8, 3.6, 9.8], l: [0, 1.6, -1.0], fov: 48 }],
+  // Chapter 1 — Speedrunner, Whiskey, Mesmerism, 300% Rumor & Fact-Check!
+  ch1_card:            { p0: [0.0, 3.4, 10.0], p1: [0.0, 2.9, 8.6], l0: [0, 1.9, -1.0], l1: [0, 1.75, -0.5], fov0: 48, fov1: 45, roll: 0.0 },
+  ch1_liston_hero:     { p0: [-3.6, 1.15, 5.2], p1: [2.2, 2.0, 5.6], l0: [-1.2, 1.65, 1.2], l1: [-0.8, 1.6, 1.0], fov0: 43, fov1: 45, roll: -0.03 },
+  ch1_stopwatch:       { p0: [-1.0, 2.35, 5.4], p1: [-1.5, 2.05, 6.4], l0: [-2.0, 2.05, 0.9], l1: [-1.7, 1.95, 0.9], fov0: 45, fov1: 46, roll: 0.0 },
+  ch1_whiskey_twist:   { p0: [3.2, 2.1, 5.0],  p1: [1.8, 2.4, 4.4], l0: [2.2, 1.3, 0.85], l1: [0.8, 1.4, 0.6], fov0: 43, fov1: 41, roll: 0.05 },
+  ch1_twist_mesmer:    { p0: [-2.2, 2.1, 5.6], p1: [-0.2, 1.7, 4.4], l0: [-0.7, 1.5, 0.7], l1: [-0.9, 1.45, 0.8], fov0: 44, fov1: 39, roll: -0.06 },
+  ch1_mesmer_fired:    { p0: [2.8, 2.3, 6.4],  p1: [1.6, 2.0, 5.0], l0: [-0.4, 1.6, 0.5], l1: [-0.8, 1.6, 0.7], fov0: 45, fov1: 42, roll: 0.0 },
+  ch1_legend_wide:     { p0: [0.0, 5.2, 9.2],  p1: [0.2, 2.9, 7.6], l0: [0, 1.8, 0.2], l1: [0, 2.0, 0.3], fov0: 49, fov1: 45, roll: 0.03 },
+  ch1_legend_1:        { p0: [0.9, 2.5, 4.5],  p1: [0.2, 2.2, 3.8], l0: [-0.6, 1.3, 0.3], l1: [-0.6, 1.35, 0.3], fov0: 43, fov1: 40, roll: -0.05 },
+  ch1_legend_2:        { p0: [3.6, 1.8, 4.6],  p1: [2.8, 2.1, 4.1], l0: [1.5, 1.55, 0.7], l1: [1.6, 1.6, 0.7], fov0: 43, fov1: 40, roll: 0.05 },
+  ch1_legend_3:        { p0: [-3.8, 2.6, 4.4], p1: [-2.6, 2.9, 5.6], l0: [1.2, 2.1, -4.8], l1: [0.6, 2.3, -4.5], fov0: 48, fov1: 46, roll: -0.08 },
+  ch1_factcheck:       { p0: [0.2, 2.4, 7.6],  p1: [-0.2, 2.7, 6.6], l0: [0, 2.0, 0.4], l1: [0, 2.1, 0.5], fov0: 46, fov1: 43, roll: 0.0 },
+  ch1_outro:           { p0: [0.6, 4.2, 10.2], p1: [0.2, 6.2, 8.8], l0: [0, 1.5, -0.8], l1: [0, 1.2, -0.2], fov0: 48, fov1: 50, roll: 0.0 },
 
-  // Chapter 2
-  ch2_card:         [{ p: [0, 3.1, 9.8], l: [0, 1.9, -2.5], fov: 47 }],
-  ch2_stink:        [{ p: [-3.6, 2.0, 5.4], l: [-0.4, 1.6, -0.4], fov: 45 }],
-  ch2_sawdust:      [{ p: [2.8, 1.4, 5.2], l: [-0.5, 0.9, 0.4], fov: 44 }],
-  ch2_coat:         [{ p: [-5.4, 1.85, 4.4], l: [-3.0, 1.75, 0.85], fov: 41 }],
-  ch2_badge:        [{ p: [-2.6, 1.8, 4.5], l: [-0.5, 1.6, 1.3], fov: 42 }],
-  ch2_threads:      [{ p: [-4.4, 1.7, 3.8], l: [-3.0, 1.65, 0.9], fov: 39 }],
-  ch2_germs:        [{ p: [3.2, 2.5, 6.8], l: [0.2, 2.0, -1.6], fov: 47 }],
-  ch2_chart:        [{ p: [0.0, 3.5, 3.2], l: [0, 3.9, -8.2], fov: 43 }],
+  // Chapter 2 — Ward, Coat, Sponge Twist, Germs, Mortality!
+  ch2_card:            { p0: [0, 3.2, 10.0],   p1: [-0.8, 2.6, 8.2], l0: [0, 1.9, -2.5], l1: [0, 1.75, -2.0], fov0: 48, fov1: 45, roll: 0.0 },
+  ch2_stink:           { p0: [-3.8, 1.9, 5.6], p1: [-2.2, 2.2, 4.8], l0: [-0.4, 1.5, -0.6], l1: [-0.2, 1.5, -0.4], fov0: 45, fov1: 43, roll: -0.04 },
+  ch2_coat:            { p0: [-6.4, 1.85, 4.6], p1: [-5.1, 1.75, 3.6], l0: [-4.2, 1.65, 0.8], l1: [-4.25, 1.6, 0.8], fov0: 42, fov1: 38, roll: 0.0 },
+  ch2_badge:           { p0: [-2.8, 1.4, 4.8], p1: [-1.8, 1.85, 3.8], l0: [-0.5, 1.6, 1.3], l1: [-0.5, 1.65, 1.3], fov0: 42, fov1: 39, roll: 0.04 },
+  ch2_threads:         { p0: [-5.6, 1.75, 3.6], p1: [-4.9, 1.55, 2.8], l0: [-4.1, 1.55, 0.85], l1: [-4.05, 1.45, 0.9], fov0: 38, fov1: 35, roll: -0.03 },
+  ch2_sponge_twist:    { p0: [3.8, 1.75, 3.6], p1: [2.8, 1.15, 2.8], l0: [2.1, 0.5, 1.15], l1: [2.1, 0.5, 1.15], fov0: 40, fov1: 35, roll: 0.07 },
+  ch2_germs:           { p0: [3.6, 2.7, 7.2],  p1: [2.2, 2.2, 5.6], l0: [0.0, 2.0, -1.8], l1: [-0.4, 1.9, -1.5], fov0: 47, fov1: 44, roll: -0.04 },
+  ch2_chart:           { p0: [0.0, 3.6, 4.0],  p1: [0.0, 3.7, 2.6], l0: [0, 3.9, -8.2], l1: [0, 4.0, -8.2], fov0: 44, fov1: 41, roll: 0.0 },
 
-  // Chapter 3
-  ch3_card:         [{ p: [0, 2.9, 9.4], l: [0, 1.8, 0.2], fov: 47 }],
-  ch3_wells_intro:  [{ p: [-4.2, 1.8, 5.0], l: [-2.1, 1.6, 1.2], fov: 43 }],
-  ch3_wells_demo:   [{ p: [-0.6, 2.1, 5.2], l: [-1.4, 1.4, 0.8], fov: 44 }],
-  ch3_wells_fail:   [{ p: [-3.2, 2.1, 6.2], l: [-2.1, 2.1, 1.0], fov: 47 }],
-  ch3_ether_setup:  [{ p: [-3.2, 1.95, 4.8], l: [-1.3, 1.65, 1.1], fov: 42 }],
-  ch3_ether_sleep:  [{ p: [0.8, 2.2, 4.2], l: [-0.8, 1.35, 0.5], fov: 42 }],
-  ch3_humbug_flip:  [{ p: [3.4, 2.0, 5.2], l: [0.5, 1.8, 0.9], fov: 44 }],
-  ch3_liston_quote: [{ p: [0.0, 2.7, 7.8], l: [0, 1.9, 0.2], fov: 46 }],
-  ch3_simpson_intro:[{ p: [0, 2.6, 7.6], l: [0, 1.6, -0.5], fov: 46 }],
-  ch3_simpson_sniff:[{ p: [-2.4, 1.75, 5.2], l: [0, 1.35, 0.8], fov: 43 }],
-  ch3_simpson_passout:[{ p: [1.9, 2.9, 6.3], l: [0, 0.95, 1.0], fov: 46 }],
-  ch3_twist:        [{ p: [0, 4.6, 6.4], l: [0, 0.8, 0.8], fov: 46 }],
+  // Chapter 3 — Wells, Ether Dome, Refusal, Wells Twist, Queen Victoria, Infections Twist!
+  ch3_card:            { p0: [0, 3.2, 9.8],    p1: [0.4, 2.6, 8.2], l0: [0, 1.8, 0.2], l1: [0, 1.7, 0.2], fov0: 47, fov1: 44, roll: 0.0 },
+  ch3_wells_demo:      { p0: [-3.9, 1.8, 5.4], p1: [-1.8, 2.0, 4.8], l0: [-2.0, 1.5, 1.1], l1: [-1.4, 1.45, 0.8], fov0: 44, fov1: 42, roll: 0.0 },
+  ch3_wells_fail:      { p0: [-3.5, 2.0, 6.4], p1: [-2.7, 2.2, 5.4], l0: [-2.1, 2.1, 1.0], l1: [-2.1, 2.15, 1.0], fov0: 47, fov1: 45, roll: -0.08 },
+  ch3_ether_setup:     { p0: [-3.4, 1.9, 5.0], p1: [-2.4, 2.0, 4.2], l0: [-1.4, 1.6, 1.1], l1: [-1.3, 1.65, 1.1], fov0: 42, fov1: 39, roll: 0.0 },
+  ch3_ether_sleep:     { p0: [1.1, 2.3, 4.6],  p1: [0.3, 2.0, 3.8], l0: [-0.8, 1.35, 0.5], l1: [-0.8, 1.3, 0.5], fov0: 42, fov1: 38, roll: 0.0 },
+  ch3_humbug_flip:     { p0: [3.6, 1.6, 5.6],  p1: [2.8, 2.2, 4.8], l0: [0.6, 1.85, 0.9], l1: [0.8, 1.95, 0.9], fov0: 45, fov1: 43, roll: 0.04 },
+  ch3_pain_refusal:    { p0: [-2.8, 2.3, 6.4], p1: [-1.2, 2.1, 5.4], l0: [0.0, 1.7, 0.5], l1: [0.4, 1.75, 0.6], fov0: 45, fov1: 43, roll: -0.04 },
+  ch3_wells_twist:     { p0: [-3.2, 1.8, 5.2], p1: [-3.8, 2.3, 6.2], l0: [-2.3, 1.5, 1.2], l1: [-2.1, 1.45, 1.1], fov0: 42, fov1: 45, roll: 0.06 },
+  ch3_liston_quote:    { p0: [0.6, 2.8, 8.2],  p1: [-0.4, 2.4, 7.0], l0: [0, 1.9, 0.2], l1: [0, 1.95, 0.3], fov0: 46, fov1: 43, roll: 0.0 },
+  ch3_simpson_intro:   { p0: [0.0, 2.8, 8.0],  p1: [-0.8, 2.3, 6.4], l0: [0, 1.6, -0.5], l1: [0, 1.5, -0.3], fov0: 47, fov1: 44, roll: 0.0 },
+  ch3_simpson_passout: { p0: [2.2, 3.1, 6.6],  p1: [0.8, 5.2, 5.8], l0: [0, 0.95, 1.0], l1: [0, 0.7, 1.2], fov0: 46, fov1: 48, roll: 0.05 },
+  ch3_victoria_twist:  { p0: [-2.8, 2.6, 7.0], p1: [1.6, 2.8, 6.8], l0: [0, 1.5, 0.4], l1: [0, 1.7, 0.2], fov0: 46, fov1: 45, roll: 0.0 },
+  ch3_twist:           { p0: [0.2, 6.4, 6.8],  p1: [-0.4, 4.0, 5.8], l0: [0, 0.8, 0.8], l1: [0, 0.9, 0.8], fov0: 48, fov1: 44, roll: -0.09 },
 
-  // Chapter 4
-  ch4_card:         [{ p: [0, 3.0, 10.6], l: [0, 2.2, -3.5], fov: 47 }],
-  ch4_wards:        [{ p: [0, 3.2, 9.8], l: [0, 2.6, -8.5], fov: 48 }],
-  ch4_stats:        [{ p: [0, 3.6, 3.4], l: [0, 4.0, -8.2], fov: 43 }],
-  ch4_beg:          [{ p: [-4.6, 2.0, 4.8], l: [-5.2, 1.6, -2.5], fov: 44 }],
-  ch4_kolletschka:  [{ p: [-2.8, 1.8, 4.9], l: [-1.3, 1.5, 1.5], fov: 42 }],
-  ch4_eureka:       [{ p: [-2.4, 1.9, 4.2], l: [-1.2, 1.5, 1.5], fov: 40 }],
-  ch4_wash:         [{ p: [1.2, 1.7, 4.4], l: [-0.8, 1.25, 1.6], fov: 41 }],
-  ch4_mock:         [{ p: [4.0, 1.85, 4.5], l: [1.7, 1.55, 1.4], fov: 42 }],
-  ch4_tragic:       [{ p: [-1.4, 2.1, 6.2], l: [-1.2, 1.5, 1.6], fov: 44 }],
+  // Chapter 4 — Vienna Maternity, Semmelweis & Tragedy!
+  ch4_card:            { p0: [0, 3.3, 11.2],   p1: [0, 2.8, 9.6], l0: [0, 2.2, -3.5], l1: [0, 2.1, -3.2], fov0: 48, fov1: 45, roll: 0.0 },
+  ch4_wards:           { p0: [-1.8, 3.1, 10.2], p1: [1.8, 3.1, 10.2], l0: [0, 2.6, -8.5], l1: [0, 2.6, -8.5], fov0: 49, fov1: 49, roll: 0.0 },
+  ch4_stats:           { p0: [0, 3.6, 4.0],    p1: [0, 3.7, 2.7], l0: [0, 4.0, -8.2], l1: [0, 4.05, -8.2], fov0: 44, fov1: 41, roll: 0.0 },
+  ch4_beg:             { p0: [-4.0, 1.5, 5.2], p1: [-4.8, 2.2, 4.2], l0: [-5.2, 1.6, -2.5], l1: [-5.3, 1.7, -2.6], fov0: 44, fov1: 40, roll: -0.05 },
+  ch4_kolletschka:     { p0: [-3.0, 1.8, 5.0], p1: [-2.2, 1.7, 4.0], l0: [-1.3, 1.5, 1.5], l1: [-1.3, 1.55, 1.5], fov0: 42, fov1: 38, roll: 0.04 },
+  ch4_eureka:          { p0: [-2.6, 1.4, 4.4], p1: [-1.8, 1.9, 3.6], l0: [-1.3, 1.6, 1.6], l1: [-1.3, 1.7, 1.6], fov0: 41, fov1: 37, roll: 0.0 },
+  ch4_wash:            { p0: [1.8, 1.9, 5.2],  p1: [0.4, 2.0, 4.4], l0: [-0.4, 1.25, 1.55], l1: [-0.5, 1.3, 1.55], fov0: 43, fov1: 41, roll: 0.0 },
+  ch4_mock:            { p0: [4.5, 1.5, 4.8],  p1: [3.6, 1.9, 3.9], l0: [2.3, 1.55, 1.4], l1: [2.4, 1.6, 1.4], fov0: 42, fov1: 39, roll: -0.06 },
+  ch4_tragic:          { p0: [-1.0, 1.9, 5.2], p1: [-1.8, 2.6, 7.6], l0: [-1.3, 1.5, 1.6], l1: [-1.2, 1.4, 1.6], fov0: 42, fov1: 46, roll: 0.04 },
 
-  // Chapter 5
-  ch5_card:         [{ p: [-2.6, 2.8, 9.2], l: [-2.4, 1.8, -0.5], fov: 47 }],
-  ch5_pasteur:      [{ p: [-5.2, 2.1, 5.2], l: [-2.6, 1.65, 1.0], fov: 44 }],
-  ch5_james:        [{ p: [1.2, 1.75, 4.8], l: [-1.1, 1.2, 1.4], fov: 42 }],
-  ch5_carbolic:     [{ p: [-2.0, 1.9, 5.2], l: [-2.0, 1.5, 1.4], fov: 43 }],
-  ch5_spray:        [{ p: [-4.8, 2.2, 6.6], l: [-3.2, 1.85, 0.4], fov: 45 }],
-  ch5_chart_drop:   [{ p: [-2.4, 4.1, 2.2], l: [-2.4, 4.4, -6.8], fov: 43 }],
-  ch5_bergmann:     [{ p: [4.6, 2.0, 5.6], l: [5.0, 1.45, 0.2], fov: 44 }],
-  ch5_gloves_story: [{ p: [10.4, 1.9, 6.2], l: [10.5, 1.55, 1.2], fov: 44 }],
-  ch5_gloves_payoff:[{ p: [10.5, 2.15, 7.6], l: [10.5, 1.75, 0.9], fov: 45 }],
+  // Chapter 5 — Lister, Carbolic Smell, Victoria, Autoclave & Love Story!
+  ch5_card:            { p0: [-2.6, 3.0, 9.8], p1: [-2.6, 2.5, 8.2], l0: [-2.4, 1.8, -0.5], l1: [-2.4, 1.7, -0.3], fov0: 48, fov1: 45, roll: 0.0 },
+  ch5_pasteur:         { p0: [-5.4, 2.0, 5.4], p1: [-4.0, 2.1, 4.6], l0: [-2.6, 1.65, 1.0], l1: [-2.8, 1.65, 1.1], fov0: 44, fov1: 42, roll: 0.0 },
+  ch5_james:           { p0: [1.4, 1.6, 5.0],  p1: [0.4, 1.8, 4.2], l0: [-1.1, 1.2, 1.4], l1: [-1.1, 1.25, 1.4], fov0: 42, fov1: 39, roll: 0.0 },
+  ch5_carbolic:        { p0: [-2.0, 1.6, 5.8], p1: [-2.2, 2.0, 4.6], l0: [-2.0, 1.5, 1.4], l1: [-2.0, 1.55, 1.4], fov0: 44, fov1: 41, roll: 0.0 },
+  ch5_spray:           { p0: [-5.4, 2.1, 7.0], p1: [-3.8, 2.4, 5.8], l0: [-3.5, 1.9, 0.3], l1: [-3.1, 1.8, 0.5], fov0: 46, fov1: 43, roll: -0.04 },
+  ch5_smell_twist:     { p0: [-4.2, 2.4, 6.2], p1: [-2.4, 2.0, 5.0], l0: [-3.0, 1.6, 0.9], l1: [-2.2, 1.6, 1.1], fov0: 44, fov1: 41, roll: 0.05 },
+  ch5_chart_drop:      { p0: [-2.4, 4.1, 2.9], p1: [-2.4, 4.2, 1.8], l0: [-2.4, 4.4, -6.8], l1: [-2.4, 4.45, -6.8], fov0: 44, fov1: 41, roll: 0.0 },
+  ch5_bergmann:        { p0: [4.2, 1.8, 6.2],  p1: [5.2, 2.1, 4.8], l0: [5.0, 1.45, 0.2], l1: [5.0, 1.5, 0.3], fov0: 45, fov1: 42, roll: 0.0 },
+  ch5_gloves_story:    { p0: [10.0, 1.9, 6.4], p1: [11.0, 1.8, 5.2], l0: [10.5, 1.55, 1.2], l1: [10.5, 1.6, 1.2], fov0: 44, fov1: 41, roll: 0.0 },
+  ch5_gloves_payoff:   { p0: [10.5, 2.2, 7.8], p1: [10.5, 2.0, 6.2], l0: [10.5, 1.75, 0.9], l1: [10.5, 1.7, 1.0], fov0: 45, fov1: 42, roll: 0.0 },
 
-  // Chapter 6
-  ch6_card:         [{ p: [0, 2.8, 9.4], l: [0, 1.7, -0.5], fov: 47 }],
-  ch6_modern:       [{ p: [-1.4, 2.2, 6.0], l: [-1.6, 2.1, -0.8], fov: 45 }, { p: [2.4, 2.0, 6.0], l: [0.3, 1.6, 0.9], fov: 45 }],
-  ch6_gag:          [{ p: [1.4, 2.1, 7.2], l: [2.8, 1.6, 0.9], fov: 45 }],
-  ch6_cta:          [{ p: [0, 2.5, 8.2], l: [0, 1.8, 0.2], fov: 46 }],
+  // Chapter 6 — Modern OR, Speed Kicker, Liston Gag & Outro!
+  ch6_card:            { p0: [0, 3.0, 9.8],    p1: [0.3, 2.5, 8.2], l0: [0, 1.7, -0.5], l1: [0, 1.65, -0.3], fov0: 48, fov1: 45, roll: 0.0 },
+  ch6_modern:          { p0: [-1.8, 2.3, 6.6], p1: [1.8, 2.0, 5.8], l0: [-1.4, 2.0, -0.6], l1: [0.2, 1.65, 0.9], fov0: 46, fov1: 44, roll: 0.0 },
+  ch6_speed_kicker:    { p0: [2.2, 2.1, 6.2],  p1: [0.8, 1.85, 5.2], l0: [0.3, 1.65, 0.9], l1: [0.4, 1.7, 0.9], fov0: 44, fov1: 41, roll: 0.04 },
+  ch6_gag:             { p0: [0.8, 2.0, 7.6],  p1: [2.2, 1.8, 6.2], l0: [2.8, 1.6, 0.9], l1: [3.4, 1.65, 0.8], fov0: 45, fov1: 42, roll: -0.05 },
+  ch6_cta:             { p0: [0.0, 2.5, 8.4],  p1: [0.0, 2.35, 7.8], l0: [0, 1.8, 0.2], l1: [0, 1.8, 0.2], fov0: 46, fov1: 45, roll: 0.0 },
 };
 
 function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
@@ -795,8 +811,8 @@ function springPop(mesh, t, start, baseScale = 1.0) {
 function updateScene(t) {
   const { line, idx } = getActiveLine(t);
   const ch = getActiveChapter(t);
-  const zone = line.zone, ox = ZONE_X[zone], camTag = line.cam, fx = line.fx || 'none';
-  const lip = LIP_ENV[Math.min(LIP_ENV.length - 1, Math.floor(t * 15))] || 0;
+  const zone = line.zone, ox = ZONE_X[zone], camTag = line.cam, fx = line.fx || 'none', spk = line.speaker || 'none';
+  const lip = LIP_ENV[Math.min(LIP_ENV.length - 1, Math.floor(t * 30))] || 0;
 
   const at = ZONE_ATMO[zone];
   scene.environment = at.env === 'hosp' ? envHosp : envWarm;
@@ -825,29 +841,35 @@ function updateScene(t) {
     const z = zoneRefs[0];
     const blink = (Math.floor(t * 0.45 + idx * 0.3) !== Math.floor((t - 0.14) * 0.45 + idx * 0.3));
     z.wHand.rotation.z = -t * (camTag.includes('stopwatch') || camTag === 'cold_hook_slam' ? 4.2 : 1.4);
-    z.liston.update({ t, mood: camTag === 'cold_hook_slam' ? 'angry' : (camTag === 'ch1_factcheck' ? 'grin' : 'neutral'), talk: lip, raiseBlade: ['cold_hook_slam', 'cold_liston_low', 'ch1_hands_pov', 'ch1_legend_3'].includes(camTag), blink });
-    z.patient.update({ t, mood: 'shock', lying: true });
-    z.assist.update({ t: t + 0.4, mood: camTag === 'ch1_legend_2' ? 'shock' : 'neutral', wave: camTag === 'ch1_legend_2' ? 1 : 0, blink });
+    z.watchGrp.rotation.z = Math.sin(t * 2.1) * 0.04;
+    z.liston.update({ t, mood: camTag === 'cold_hook_slam' ? 'angry' : (['ch1_factcheck', 'ch1_liston_hero'].includes(camTag) ? 'grin' : (camTag === 'ch1_mesmer_fired' ? 'deadpan' : 'neutral')), talk: spk === 'liston' ? lip : 0, raiseBlade: ['cold_hook_slam', 'cold_liston_rise', 'ch1_legend_3'].includes(camTag), wave: camTag === 'ch1_twist_mesmer' ? -1 : 0, blink });
+    z.patient.update({ t, mood: camTag === 'ch1_whiskey_twist' ? 'dazed' : 'shock', lying: true });
+    z.assist.update({ t: t + 0.4, mood: camTag === 'ch1_legend_2' ? 'shock' : (camTag === 'ch1_whiskey_twist' ? 'grin' : 'neutral'), wave: camTag === 'ch1_legend_2' ? 1 : 0, blink });
     z.bYear.mesh.visible = ch.id === 0 || camTag === 'ch1_card';
     if (z.bYear.mesh.visible) springPop(z.bYear.mesh, t, ch.s);
-    z.bStat.mesh.visible = ['ch1_stopwatch', 'ch1_hands_pov'].includes(camTag);
+    z.bStat.mesh.visible = ['ch1_stopwatch', 'ch1_liston_hero'].includes(camTag);
     if (z.bStat.mesh.visible) springPop(z.bStat.mesh, t, line.s);
-    z.bMyth.mesh.visible = camTag.startsWith('ch1_legend') || camTag === 'ch1_factcheck' || camTag === 'ch1_gordon';
+    z.bMyth.mesh.visible = camTag.startsWith('ch1_legend') || camTag === 'ch1_factcheck';
     if (z.bMyth.mesh.visible) {
-      z.bMyth.setText(camTag === 'ch1_factcheck' || camTag === 'ch1_gordon' ? 'ZERO PROOF!' : '300% MORTALITY?');
+      z.bMyth.setText(camTag === 'ch1_factcheck' ? 'ZERO PROOF!' : '300% MORTALITY?');
       springPop(z.bMyth.mesh, t, line.s);
     }
+    z.bTwist.mesh.visible = ['ch1_twist_mesmer', 'ch1_whiskey_twist'].includes(camTag);
+    if (z.bTwist.mesh.visible) {
+      z.bTwist.setText(camTag === 'ch1_twist_mesmer' ? 'TWIST #2: HYPNOSIS?' : 'WHISKEY = WORSE!');
+      springPop(z.bTwist.mesh, t, line.s);
+    }
     for (const s of z.spectators) {
-      s.sp.update({ t: t + s.phase, mood: camTag === 'ch1_legend_3' ? 'shock' : 'neutral', wave: (['cold_hook_slam', 'cold_crowd_pan'].includes(camTag) && Math.sin(s.phase) > 0) ? 1 : 0 });
+      s.sp.update({ t: t + s.phase, mood: camTag === 'ch1_legend_3' ? 'shock' : (camTag === 'ch1_mesmer_fired' ? 'angry' : 'neutral'), wave: (['cold_hook_slam', 'cold_crowd_low'].includes(camTag) && Math.sin(s.phase) > 0) ? 1 : 0 });
     }
   }
   if (zone === 1) {
     const z = zoneRefs[1];
-    z.dirtyDoc.update({ t, mood: camTag === 'ch2_badge' ? 'grin' : 'neutral', talk: lip, wave: camTag === 'ch2_badge' ? 1 : 0 });
+    z.dirtyDoc.update({ t, mood: camTag === 'ch2_badge' ? 'grin' : (camTag === 'ch2_sponge_twist' ? 'shock' : 'neutral'), talk: spk === 'dirty_doc' ? lip : 0, wave: camTag === 'ch2_badge' ? 1 : 0 });
     z.sickPat.update({ t, mood: 'sad', lying: true });
     for (const gm of z.germs) {
-      gm.position.y = gm.userData.by + Math.sin(t * 2.2 + gm.userData.p) * 0.25;
-      gm.position.x = gm.userData.bx + Math.cos(t * 1.4 + gm.userData.p) * 0.22;
+      gm.position.y = gm.userData.by + Math.sin(t * 2.2 + gm.userData.p) * 0.22;
+      gm.position.x = gm.userData.bx + Math.cos(t * 1.4 + gm.userData.p) * 0.18;
     }
     z.chart.draw(camTag === 'ch2_chart' ? Math.min(1, (t - line.s) / 1.8) : 1, 45);
   }
@@ -856,13 +878,13 @@ function updateScene(t) {
     z.wells.mesh.visible = isWells; z.morton.mesh.visible = !isWells; z.etherStand.visible = !isWells;
     z.bHumbug.mesh.visible = camTag === 'ch3_wells_fail';
     if (z.bHumbug.mesh.visible) springPop(z.bHumbug.mesh, t, line.s);
-    z.bNoHumbug.mesh.visible = camTag === 'ch3_humbug_flip' || camTag === 'ch3_liston_quote';
+    z.bNoHumbug.mesh.visible = ['ch3_humbug_flip', 'ch3_liston_quote'].includes(camTag);
     if (z.bNoHumbug.mesh.visible) springPop(z.bNoHumbug.mesh, t, line.s);
-    z.wells.update({ t, mood: camTag === 'ch3_wells_fail' ? 'shock' : 'neutral', wave: camTag === 'ch3_wells_fail' ? -1 : 0 });
-    z.morton.update({ t, mood: 'happy', talk: lip * 0.7 });
-    z.warren.update({ t: t + 0.3, mood: camTag === 'ch3_humbug_flip' ? 'happy' : 'neutral', wave: camTag === 'ch3_humbug_flip' ? 1 : 0 });
+    z.wells.update({ t, mood: camTag === 'ch3_wells_twist' ? 'sad' : (camTag === 'ch3_wells_fail' ? 'shock' : 'neutral'), talk: spk === 'wells' ? lip : 0, wave: camTag === 'ch3_wells_fail' ? -1 : 0 });
+    z.morton.update({ t, mood: camTag === 'ch3_pain_refusal' ? 'deadpan' : 'happy', talk: spk === 'morton' ? lip : 0 });
+    z.warren.update({ t: t + 0.3, mood: camTag === 'ch3_humbug_flip' ? 'happy' : (camTag === 'ch3_pain_refusal' ? 'angry' : 'neutral'), talk: spk === 'warren' ? lip : 0, wave: camTag === 'ch3_humbug_flip' ? 1 : 0 });
     z.abbott.update({ t, mood: isWells ? 'shock' : 'sleepy', lying: true });
-    for (const s of z.spectators) s.sp.update({ t: t + s.phase, mood: 'neutral', wave: (camTag === 'ch3_humbug_flip' && Math.sin(s.phase) > 0) ? 1 : 0 });
+    for (const s of z.spectators) s.sp.update({ t: t + s.phase, mood: camTag === 'ch3_wells_fail' ? 'angry' : 'neutral', wave: (camTag === 'ch3_humbug_flip' && Math.sin(s.phase) > 0) ? 1 : 0 });
     for (const vp of z.vapors) {
       vp.visible = !isWells;
       const ph = (t * 0.65 + vp.userData.i * 0.14) % 1;
@@ -873,10 +895,8 @@ function updateScene(t) {
   }
   if (zone === 3) {
     const z = zoneRefs[3];
-    // Flickering warm fireplace glow!
     z.fire.scale.set(1 + Math.sin(t * 14) * 0.08, 1 + Math.cos(t * 17) * 0.14, 1);
     z.fireLight.intensity = 4.2 + Math.sin(t * 11) * 0.7;
-    // SMOOTH bottom-pivoted collapse (NO snapping/teleporting!)
     const slumped = camTag === 'ch3_simpson_passout'
       ? easeInOut(Math.min(1, Math.max(0, (t - line.s - 0.5) / 1.15)))
       : (camTag === 'ch3_twist' ? 1.0 : 0.0);
@@ -884,10 +904,10 @@ function updateScene(t) {
       d.piv.rotation.x = -slumped * (Math.PI / 2 - 0.05);
       d.piv.rotation.z = slumped * 0.12;
       d.piv.position.y = 0.05;
-      // Face straight forward during fall so billboarding NEVER fights rotation!
       d.ch.mesh.rotation.set(0, 0, 0);
     }
-    z.simp.ch.update({ t, mood: slumped > 0.45 ? 'sleepy' : 'smug', talk: lip * (1 - slumped) });
+    z.bSign.setText(camTag === 'ch3_victoria_twist' ? '1853: QUEEN VICTORIA!' : '52 QUEEN ST · 1847');
+    z.simp.ch.update({ t, mood: slumped > 0.45 ? 'sleepy' : (camTag === 'ch3_victoria_twist' ? 'grin' : 'smug'), talk: spk === 'simpson' ? lip * (1 - slumped) : 0, wave: camTag === 'ch3_victoria_twist' ? 1 : 0 });
     z.col1.ch.update({ t: t + 0.5, mood: slumped > 0.45 ? 'sleepy' : 'deadpan' });
     z.col2.ch.update({ t: t + 1.1, mood: slumped > 0.45 ? 'sleepy' : 'happy' });
     z.fxz.mesh.visible = slumped > 0.65 && camTag === 'ch3_simpson_passout';
@@ -899,32 +919,31 @@ function updateScene(t) {
   }
   if (zone === 4) {
     const z = zoneRefs[4];
-    z.sem.update({ t, mood: camTag === 'ch4_tragic' ? 'sad' : (camTag === 'ch4_wash' || camTag === 'ch4_eureka' ? 'happy' : 'neutral'), scrub: camTag === 'ch4_wash', talk: lip * 0.8 });
+    z.sem.update({ t, mood: camTag === 'ch4_tragic' ? 'sad' : (['ch4_wash', 'ch4_eureka'].includes(camTag) ? 'happy' : 'neutral'), scrub: camTag === 'ch4_wash', talk: spk === 'semmelweis' ? lip : 0 });
     z.midw.update({ t, mood: 'happy' });
-    z.mock1.update({ t, mood: camTag === 'ch4_mock' ? 'angry' : 'neutral', wave: camTag === 'ch4_mock' ? 1 : 0 });
+    z.mock1.update({ t, mood: camTag === 'ch4_mock' ? 'angry' : 'neutral', talk: spk === 'mock_doctor' ? lip : 0, wave: camTag === 'ch4_mock' ? 1 : 0 });
     z.mock2.update({ t: t + 0.6, mood: 'neutral' });
     const drop = camTag === 'ch4_wash' ? Math.min(1, (t - line.s) / 2.2) : (['ch4_mock', 'ch4_tragic'].includes(camTag) ? 1 : 0);
     z.chart.draw(1, 11.4 - 10.1 * drop);
     for (const b of z.bubbles) {
       const ph = (t * 1.1 + b.userData.i * 0.25) % 1;
-      b.position.set(-0.35 + Math.sin(b.userData.i * 2.3) * 0.34, 1.22 + ph * 0.42, 1.65 + Math.cos(b.userData.i * 1.9) * 0.26);
-      b.scale.setScalar(0.55 + (1 - ph) * 0.35);
+      b.position.set(0.45 + Math.sin(b.userData.i * 2.3) * 0.32, 1.22 + ph * 0.38, 1.55 + Math.cos(b.userData.i * 1.9) * 0.24);
+      b.scale.setScalar(0.50 + (1 - ph) * 0.32);
       b.visible = camTag === 'ch4_wash';
     }
     if (camTag === 'ch4_tragic') { skyMat.uniforms.uTop.value.set('#1f2c48'); skyMat.uniforms.uHor.value.set('#4c5c75'); sun.intensity = 1.65; }
   }
   if (zone === 5) {
     const z = zoneRefs[5]; const isGloves = camTag.includes('gloves'), isBerg = camTag === 'ch5_bergmann';
-    z.lister.update({ t, mood: 'happy', talk: lip * 0.7 });
+    z.lister.update({ t, mood: camTag === 'ch5_smell_twist' ? 'deadpan' : 'happy', talk: spk === 'lister' ? lip : 0 });
     z.james.update({ t: t + 0.4, mood: 'happy', wave: camTag === 'ch5_carbolic' ? 1 : 0 });
-    z.bergmann.update({ t: t + 0.2, mood: 'happy', talk: isBerg ? lip : 0 });
-    z.halsted.update({ t, mood: 'happy', wave: isGloves ? 1 : 0 });
+    z.bergmann.update({ t: t + 0.2, mood: 'happy', talk: spk === 'bergmann' ? lip : 0 });
+    z.halsted.update({ t, mood: 'happy', talk: spk === 'halsted' ? lip : 0, wave: isGloves ? 1 : 0 });
     z.caroline.update({ t, mood: camTag === 'ch5_gloves_story' ? 'sad' : 'happy' });
     const drop = camTag === 'ch5_chart_drop' ? Math.min(1, (t - line.s) / 2.0) : (isGloves || isBerg ? 1 : 0);
     z.chart.draw(1, 45.7 - 30.7 * drop);
     z.gauge.draw(0.55 + 0.18 * Math.sin(t * 2.2));
     z.wheel.rotation.y = t * 0.45;
-    // Soft feathered steam drifting cleanly UP-LEFT behind characters (ZERO face blocking!)
     for (const p of z.mistPuffs) {
       const ph = (t * 0.58 + p.userData.i * 0.11) % 1;
       p.position.set(-6.05 - ph * 1.9 + Math.sin(ph * 4) * 0.2, 2.15 + ph * 2.3, -0.15 - ph * 0.6);
@@ -937,44 +956,45 @@ function updateScene(t) {
     const z = zoneRefs[6];
     z.ecg.draw(t);
     z.pat.update({ t, mood: 'happy' });
-    z.doc.update({ t: t + 0.3, mood: 'happy', wave: camTag === 'ch6_cta' ? 1 : 0 });
+    z.doc.update({ t: t + 0.3, mood: 'happy', talk: spk === 'modern_doc' ? lip : 0, wave: camTag === 'ch6_cta' ? 1 : 0 });
     const showGag = camTag === 'ch6_gag';
     z.gagListon.mesh.visible = showGag;
     if (showGag) {
       const wp = easeOutCubic(Math.min(1, (t - line.s) / 2.2));
       z.gagListon.mesh.position.x = 6.2 - wp * 2.4;
-      z.gagListon.update({ t, mood: 'grin', walk: wp < 0.94, raiseBlade: wp >= 0.94 });
+      z.gagListon.update({ t, mood: 'grin', talk: spk === 'liston' ? lip : 0, walk: wp < 0.94, raiseBlade: wp >= 0.94 });
     }
     z.bGlow.mesh.visible = camTag !== 'ch6_cta';
+    z.bGlow.setText(camTag === 'ch6_speed_kicker' ? 'SPEED STILL SAVES!' : '1800  →  TODAY');
     z.foliage.rotation.y = Math.sin(t * 0.9) * 0.08;
   }
 
-  // Smooth deliberate eased camera movement locked to each story beat!
-  const list = SHOTS[camTag] || SHOTS.ch1_card;
+  // Smooth CONTINUOUS camera glide per beat (ZERO mid-word snap cuts!) + Dutch-angle tilt!
+  const sh = SHOTS[camTag] || SHOTS.ch1_card;
   const beatDur = Math.max(0.8, line.e - line.s);
-  const subCount = list.length;
-  const prog = Math.max(0, Math.min(1, (t - line.s) / beatDur));
-  const subIdx = Math.min(subCount - 1, Math.floor(prog * subCount));
-  const subT = Math.max(0, Math.min(1, (prog * subCount) - subIdx));
-  const eT = easeInOut(subT);
-  const pr = list[subIdx];
+  const eT = easeInOut(Math.max(0, Math.min(1, (t - line.s) / beatDur)));
 
-  // Camera push-in + gentle arc + impact shake!
   let sx = 0, sy = 0;
   if (fx === 'flash_shake') {
     const dt = t - line.s;
-    if (dt >= 0 && dt < 0.42) {
-      const k = 1 - dt / 0.42;
-      sx = Math.sin(dt * 95) * 0.24 * k;
-      sy = Math.cos(dt * 112) * 0.16 * k;
+    if (dt >= 0 && dt < 0.40) {
+      const k = 1 - dt / 0.40;
+      sx = Math.sin(dt * 92) * 0.20 * k;
+      sy = Math.cos(dt * 108) * 0.14 * k;
     }
   }
-  const drift = (eT - 0.5) * 0.85 * (subIdx % 2 === 0 ? 1 : -1);
-  const push = eT * (camTag === 'cold_crash' ? 2.8 : 0.75);
-  camera.fov = pr.fov - eT * (camTag === 'cold_crash' ? 5.0 : 1.8);
+  const px = sh.p0[0] + (sh.p1[0] - sh.p0[0]) * eT + sx;
+  const py = sh.p0[1] + (sh.p1[1] - sh.p0[1]) * eT + Math.sin(t * 1.1) * 0.04 + sy;
+  const pz = sh.p0[2] + (sh.p1[2] - sh.p0[2]) * eT;
+  const lx = sh.l0[0] + (sh.l1[0] - sh.l0[0]) * eT;
+  const ly = sh.l0[1] + (sh.l1[1] - sh.l0[1]) * eT;
+  const lz = sh.l0[2] + (sh.l1[2] - sh.l0[2]) * eT;
+
+  camera.fov = sh.fov0 + (sh.fov1 - sh.fov0) * eT;
   camera.updateProjectionMatrix();
-  camera.position.set(ox + pr.p[0] + drift + sx, pr.p[1] + Math.sin(t * 1.1) * 0.05 + sy, pr.p[2] - push);
-  camera.lookAt(ox + pr.l[0] + drift * 0.12, pr.l[1], pr.l[2]);
+  camera.position.set(ox + px, py, pz);
+  camera.lookAt(ox + lx, ly, lz);
+  if (sh.roll) camera.rotation.z += sh.roll * Math.sin(eT * Math.PI * 0.85 + 0.15);
 
   // Keep ALL standing inked bean-head sprites 100% upright facing camera ("seedha" from side views!)
   for (const bm of billboards) {
