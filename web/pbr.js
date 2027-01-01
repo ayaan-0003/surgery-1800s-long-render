@@ -3,16 +3,27 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
+const texPromises = [];
 const tLoader = new THREE.TextureLoader();
 const hdrLoader = new RGBELoader();
 
 function loadTex(path, srgb = false, repX = 4, repY = 4) {
-  const t = tLoader.load(path);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repX, repY);
-  t.anisotropy = 8;
-  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  const t = new THREE.Texture();
+  const p = tLoader.loadAsync(path).then((loaded) => {
+    t.image = loaded.image;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repX, repY);
+    t.anisotropy = 8;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.needsUpdate = true;
+    return t;
+  });
+  texPromises.push(p);
   return t;
+}
+
+export async function waitAllTextures() {
+  await Promise.all(texPromises);
 }
 
 export function loadPBRSet(shortName, repX = 4, repY = 4, opts = {}) {

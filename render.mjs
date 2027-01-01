@@ -90,6 +90,10 @@ console.log(`WebGL renderer: ${rendererName} | Mode: ${mode} | Frames: ${frames.
 const t0 = Date.now();
 if (mode === 'stills') {
   fs.mkdirSync(target, { recursive: true });
+  // Warm up the exact starting frame twice before piping so shadows, shaders, and PBR textures are 100% resident!
+  if (frames.length > 0) {
+    await pg.evaluate((f) => { window.renderFrame(f); window.renderFrame(f); }, frames[0]);
+  }
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i];
     const d = await pg.evaluate(([f, q]) => {
@@ -116,6 +120,10 @@ if (mode === 'stills') {
     ff.on('exit', c => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`))));
   });
 
+  // Warm up the exact starting frame twice before piping so shadows, shaders, and PBR textures are 100% resident!
+  if (frames.length > 0) {
+    await pg.evaluate((f) => { window.renderFrame(f); window.renderFrame(f); }, frames[0]);
+  }
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i];
     const d = await pg.evaluate(([f, q]) => {

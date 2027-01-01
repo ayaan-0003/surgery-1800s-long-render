@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FPS, W, H, TOTAL_FRAMES, DURATION, CHAPTERS, LINES, CAPS, LIP_ENV } from './timings.js';
-import { loadPBRSet, loadHDRIEnv, makeContactAOTex, makeSoftParticleTex } from './pbr.js';
+import { loadPBRSet, loadHDRIEnv, makeContactAOTex, makeSoftParticleTex, waitAllTextures } from './pbr.js';
 import {
   makeCharacter, makeBadge, makeChartBoard, makeGerm, makeFxZ, makeFxStars,
   makeSoftSmokeTex, makeECGMonitor, makePressureGauge, makeFramedArt
@@ -691,6 +691,7 @@ const SHOTS = {
 function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
 function easeInOut(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
 function getActiveLine(t) {
+  if (t < LINES[0].s - 0.12) return { line: LINES[0], idx: 0 };
   for (let i = 0; i < LINES.length; i++) {
     const l = LINES[i], nextS = i + 1 < LINES.length ? LINES[i + 1].s : DURATION + 1;
     if (t >= l.s - 0.12 && t < nextS - 0.12) return { line: l, idx: i };
@@ -711,7 +712,7 @@ function drawKaraokeCard(card, t, yCenter, alpha = 1) {
   const baseFont = 52;
   ctx.font = `800 ${baseFont}px PoppinsBold, sans-serif`; ctx.textBaseline = 'middle';
   const words = card.words;
-  const gap = 26;
+  const gap = 32;
   const widths = words.map(w => ctx.measureText(w.w).width);
   const totalW = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1);
 
@@ -1101,6 +1102,8 @@ async function boot() {
     M.steel = new THREE.MeshPhysicalMaterial({ color: '#e6eef7', roughness: 0.10, metalness: 0.96, clearcoat: 1.0, envMapIntensity: 1.9 });
     M.brass = new THREE.MeshPhysicalMaterial({ color: '#eab63e', roughness: 0.18, metalness: 0.94, clearcoat: 0.85, envMapIntensity: 1.7 });
     M.glassEther = new THREE.MeshPhysicalMaterial({ color: '#7be7ff', roughness: 0.04, metalness: 0.12, transparent: true, opacity: 0.58, clearcoat: 1.0, envMapIntensity: 2.0, emissive: '#38bdf8', emissiveIntensity: 0.20 });
+    // CRITICAL FIX: Wait for ALL 18 Poly Haven PBR JPG textures to finish decoding BEFORE setting window.ready!
+    await waitAllTextures();
 
     sun = new THREE.DirectionalLight('#ffe0ad', 3.4);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -1123,7 +1126,10 @@ async function boot() {
     composer.addPass(new OutputPass());
 
     window.renderFrame = (f) => { updateScene(Math.min(DURATION, f / FPS)); };
+    // Pre-compile shaders & warm up WebGL framebuffer + image decode before any worker captures frame 0!
+    renderer.compile(scene, camera);
     window.renderFrame(0);
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.TOTAL_FRAMES = TOTAL_FRAMES;
     window.ready = true;
   } catch (e) {

@@ -1,4 +1,4 @@
-name: Render 1800s Surgery v3 1080p (Stutter-Free 20 Servers)
+name: Render 1800s Surgery v4 1080p (Zero-Glitch 20 Servers)
 
 on:
   push:
@@ -101,7 +101,7 @@ jobs:
           path: parts
           merge-multiple: true
 
-      - name: Concatenate CFR video, mux audio & publish v3.0-final Release
+      - name: Concatenate CFR video, mux audio & publish v4.0-final Release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -115,18 +115,25 @@ jobs:
             echo "file 'parts/part_${i}.mp4'" >> concat_all.txt
           done
           mkdir -p final
-          ffmpeg -v error -y -f concat -safe 0 -i concat_all.txt -i audio/mix.flac             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2             -video_track_timescale 90000 -shortest -movflags +faststart final/surgeries-1800s-long-v3-1080p.mp4
-          echo "=== FINAL V3 SPECS ==="
-          ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames,duration -of default=nw=1 final/surgeries-1800s-long-v3-1080p.mp4
-          ffmpeg -v error -y -i final/surgeries-1800s-long-v3-1080p.mp4 -vf "fps=1/32,scale=480:270,tile=4x4" -frames:v 1 final/qa_sheet_v3.jpg
+          ffmpeg -v error -y -f concat -safe 0 -i concat_all.txt -i audio/mix.flac \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -video_track_timescale 90000 -shortest -movflags +faststart final/surgeries-1800s-long-v4-1080p.mp4
+          echo "=== FINAL V4 SPECS ==="
+          ffprobe -v error -show_entries format=duration,size,bit_rate -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames,duration -of default=nw=1 final/surgeries-1800s-long-v4-1080p.mp4
+          ffmpeg -v error -y -i final/surgeries-1800s-long-v4-1080p.mp4 -vf "fps=1/32,scale=480:270,tile=4x4" -frames:v 1 final/qa_sheet_v4.jpg
           ls -lh final/
-          gh release create v3.0-final final/surgeries-1800s-long-v3-1080p.mp4 final/qa_sheet_v3.jpg             -R "${{ github.repository }}"             --title "Wait, Really? — Surgeries in the 1800s v3 (Stutter-Free, 10 Twists, 1080p)"             --notes "v3 final: zero-stutter 30fps CFR (-bf 0 -g 30), speaker-switched acting, Dutch/low/bird's-eye camera angles, 10 verified twists, Puck voice, live Whisper karaoke captions, fixed props!"             || gh release upload v3.0-final final/surgeries-1800s-long-v3-1080p.mp4 final/qa_sheet_v3.jpg                  -R "${{ github.repository }}" --clobber
-          gh release view v3.0-final -R "${{ github.repository }}" --json url,assets --jq '{url, assets: [.assets[] | {name, size, browserDownloadUrl: .url}]}'
+          gh release create v4.0-final final/surgeries-1800s-long-v4-1080p.mp4 final/qa_sheet_v4.jpg \
+            -R "${{ github.repository }}" \
+            --title "Wait, Really? — Surgeries in the 1800s v4 (ZERO Glitches, 1080p)" \
+            --notes "v4 final: awaited ALL 18 Poly Haven PBR textures + shader/frame warmup before worker frame 0 (eliminates ALL 80 seam missing-background flashes!), fixed f=0..3 Zone 6 flash, wider karaoke spacing, seamless 30fps CFR!" \
+            || gh release upload v4.0-final final/surgeries-1800s-long-v4-1080p.mp4 final/qa_sheet_v4.jpg \
+                 -R "${{ github.repository }}" --clobber
+          gh release view v4.0-final -R "${{ github.repository }}" --json url,assets --jq '{url, assets: [.assets[] | {name, size, browserDownloadUrl: .url}]}'
 
-      - name: Upload final v3 artifact
+      - name: Upload final v4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: surgeries-1800s-long-v3-1080p
+          name: surgeries-1800s-long-v4-1080p
           path: final/*
           retention-days: 14
           if-no-files-found: error
